@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="dfws-mono-cut-dfwlabel">
+      <rect width="1024" height="1024" fill="black" />
+      <g transform="rotate(-7 436 494)">
+        <rect x="248" y="272" width="376" height="444" rx="44" fill="white" />
+        <rect x="304" y="346" width="188" height="28" rx="14" fill="black" />
+        <rect x="304" y="404" width="256" height="22" rx="11" fill="black" />
+        <rect x="304" y="454" width="160" height="22" rx="11" fill="black" />
+      </g>
+      <g fill="black" stroke="black" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M 556,422 L 732,422 C 760,422 778,440 778,468 L 778,618 L 624,772 C 604,792 574,792 554,772 L 424,642 C 404,622 404,592 424,572 L 556,440 Z" />
+      </g>
+    </mask>
+    <mask id="dfws-mono-tag-dfwlabel">
+      <rect width="1024" height="1024" fill="black" />
+      <path d="M 556,422 L 732,422 C 760,422 778,440 778,468 L 778,618 L 624,772 C 604,792 574,792 554,772 L 424,642 C 404,622 404,592 424,572 L 556,440 Z" fill="white" />
+      <circle cx="712" cy="488" r="24" fill="black" />
+      <rect x="526" y="574" width="144" height="24" rx="12" transform="rotate(-45 598 586)" fill="black" />
+      <rect x="572" y="622" width="108" height="20" rx="10" transform="rotate(-45 626 632)" fill="black" />
+    </mask>
+  </defs>
+  <g fill="#FFFFFF" mask="url(#dfws-mono-cut-dfwlabel)">
+    <rect width="1024" height="1024" />
+  </g>
+  <g fill="#FFFFFF" mask="url(#dfws-mono-tag-dfwlabel)">
+    <rect width="1024" height="1024" />
+  </g>
+</svg>

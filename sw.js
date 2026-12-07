@@ -1,19 +1,25 @@
-const CACHE_NAME = 'label-maker-v1';
+const CACHE_NAME = 'dfwlabel-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './css/style.css',
   './css/print.css',
+  './css/dfws-adapter.css',
   './js/app.js',
+  './js/dfws-bridge.js',
   './js/state.js',
   './js/db.js',
   './js/editor.js',
+  './js/exporter.js',
   './js/layout-engine.js',
   './js/print.js',
   './js/importer.js',
   './js/fonts.js',
   './js/pwa.js',
+  './manifest.json',
   './manifest.webmanifest',
+  './icon.svg',
+  './icon-monochrome.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
   'https://unpkg.com/lucide@latest/dist/umd/lucide.min.js',
@@ -39,24 +45,28 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch – cache-first for static, network-first for fonts/external
+// Fetch – network-first for DFWS-Core CDN & Google Fonts, cache-first for static assets
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  
-  // Early exit for non-HTTP(S) protocols (like blob: or data: used for downloads)
-  if (!request.url.startsWith('http')) {
+
+  if (!request.url.startsWith('http') || request.method !== 'GET') {
     return;
   }
 
   const url = new URL(request.url);
 
-  // Google Fonts: network-first with cache fallback
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+  if (
+    url.hostname === 'ui.dualsfwshield.be' ||
+    url.hostname === 'fonts.googleapis.com' ||
+    url.hostname === 'fonts.gstatic.com'
+  ) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          if (response && (response.ok || response.type === 'opaque')) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
           return response;
         })
         .catch(() => caches.match(request))
@@ -64,7 +74,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // All other: cache-first
   event.respondWith(
     caches.match(request).then((cached) => cached || fetch(request))
   );

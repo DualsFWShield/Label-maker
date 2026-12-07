@@ -1,0 +1,19 @@
+{
+  "name": "dfwlabel",
+  "version": "1.0.0",
+  "description": "DFWLabel — WYSIWYG physical-precision label studio, batch import & print layout engine",
+  "private": true,
+  "scripts": {
+    "sync:www": "node scripts/sync-www.js",
+    "cap:sync": "node scripts/sync-www.js && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "sharp": "^0.33.5"
+  }
+}

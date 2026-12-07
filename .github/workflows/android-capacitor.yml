@@ -1,0 +1,174 @@
+name: Build DFWLabel Android APK (Capacitor)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths-ignore:
+      - "README.md"
+      - "readme.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build Signed Release APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$(ls -1 "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Sync web bundle into www/
+        run: |
+          node scripts/sync-www.js
+          test -f "www/index.html"
+
+      - name: Generate Capacitor adaptive icon PNGs from Tactile 2.5D & Monochrome SVGs
+        run: |
+          mkdir -p assets
+          node -e '
+            const fs = require("fs");
+            const sharp = require("sharp");
+            (async () => {
+              const svg = fs.readFileSync("icon.svg");
+              await sharp(svg).resize(1024, 1024).png().toFile("assets/icon-only.png");
+              await sharp(svg).resize(1024, 1024).png().toFile("assets/icon-foreground.png");
+              await sharp({ create: { width: 1024, height: 1024, channels: 4, background: "#15181E" } }).png().toFile("assets/icon-background.png");
+              const centered = await sharp(svg).resize(640, 640).png().toBuffer();
+              await sharp({ create: { width: 2732, height: 2732, channels: 4, background: "#111318" } })
+                .composite([{ input: centered, gravity: "center" }])
+                .png()
+                .toFile("assets/splash.png");
+            })().catch((err) => { console.error(err); process.exit(1); });
+          '
+
+      - name: Prepare Capacitor Android project & icons (incl. Android 13+ Monochrome)
+        env:
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx @capacitor/assets generate --android || true
+          node -e '
+            const fs = require("fs");
+            const sharp = require("sharp");
+            (async () => {
+              if (!fs.existsSync("icon-monochrome.svg")) return;
+              fs.mkdirSync("android/app/src/main/res/drawable", { recursive: true });
+              const monoBuf = await sharp(fs.readFileSync("icon-monochrome.svg")).resize(280, 280).png().toBuffer();
+              await sharp({ create: { width: 432, height: 432, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+                .composite([{ input: monoBuf, gravity: "center" }])
+                .png()
+                .toFile("android/app/src/main/res/drawable/ic_launcher_monochrome.png");
+              for (const f of ["android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml", "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml"]) {
+                if (!fs.existsSync(f)) continue;
+                let xml = fs.readFileSync(f, "utf8");
+                if (!xml.includes("ic_launcher_monochrome") && xml.includes("</adaptive-icon>")) {
+                  xml = xml.replace("</adaptive-icon>", "    <monochrome android:drawable=\"@drawable/ic_launcher_monochrome\"/>\n</adaptive-icon>");
+                  fs.writeFileSync(f, xml, "utf8");
+                }
+              }
+            })().catch((err) => { console.error(err); process.exit(1); });
+          '
+          npx cap sync android
+          node scripts/apply-dfws-android.js
+
+      - name: Build & Sign Release APK
+        env:
+          SECRET_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SECRET_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SECRET_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          (cd android && ./gradlew assembleRelease --no-daemon)
+          EPHEMERAL="false"
+          if [ -n "$SECRET_KEYSTORE_B64" ]; then
+            printf '%s' "$SECRET_KEYSTORE_B64" | base64 --decode > release.keystore
+            KS_PASS="$SECRET_KEYSTORE_PASSWORD"
+            KS_ALIAS="$SECRET_KEY_ALIAS"
+            KEY_PASS="$SECRET_KEY_PASSWORD"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 not configured; using ephemeral keystore."
+            EPHEMERAL="true"
+            keytool -genkeypair -v -keystore release.keystore -storetype PKCS12 \
+              -storepass dfws-ci-release -keypass dfws-ci-release -alias dfws-release \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -dname "CN=DFWLabel, OU=DFWS, O=DualsFWShield, L=Brussels, C=BE"
+            KS_PASS="dfws-ci-release"
+            KS_ALIAS="dfws-release"
+            KEY_PASS="dfws-ci-release"
+          fi
+          mkdir -p dist-android
+          RAW_APK="$(ls -1 android/app/build/outputs/apk/release/*.apk | head -n 1)"
+          ZIPALIGN="$(ls -1 "$ANDROID_HOME"/build-tools/*/zipalign | sort -V | tail -n 1)"
+          APKSIGNER="$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          "$ZIPALIGN" -f -p 4 "$RAW_APK" dist-android/aligned.apk
+          APK_NAME="DFWLabel-v1.0.${{ github.run_number }}.apk"
+          OUT_APK="dist-android/$APK_NAME"
+          "$APKSIGNER" sign --ks release.keystore --ks-pass "pass:$KS_PASS" --ks-key-alias "$KS_ALIAS" --key-pass "pass:$KEY_PASS" --out "$OUT_APK" dist-android/aligned.apk
+          "$APKSIGNER" verify "$OUT_APK"
+          CERT_SHA256=$("$APKSIGNER" verify --print-certs "$OUT_APK" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+          VCODE=$((100 + ${{ github.run_number }}))
+          node -e "
+            const fs = require('fs');
+            fs.writeFileSync('dist-android/release-meta.json', JSON.stringify({
+              appId: 'dfwlabel',
+              packageId: 'be.dualsfwshield.dfwlabel',
+              versionCode: $VCODE,
+              versionName: '1.0.${{ github.run_number }}',
+              apkName: '$APK_NAME',
+              certSha256: '$CERT_SHA256',
+              ephemeralSignature: $EPHEMERAL,
+              builtAt: new Date().toISOString()
+            }, null, 2));
+          "
+          rm -f dist-android/aligned.apk release.keystore
+          ls -lh dist-android/
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFWLabel-android-apk
+          path: dist-android/*
+
+      - name: Publish GitHub Release (Latest APK)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: DFWLabel v1.0.${{ github.run_number }}
+          make_latest: true
+          files: |
+            dist-android/*.apk
+            dist-android/release-meta.json
+          generate_release_notes: true

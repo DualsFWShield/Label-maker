@@ -1,0 +1,380 @@
+/* ==========================================================================
+   dfws-adapter.css — DFWS-Core Integration Layer for DFWLabel
+   Zero hardcoded colors or pixel radii; maps legacy tokens to --dfws-*.
+   ========================================================================== */
+
+:root[data-dfws-app="dfwlabel"] {
+  font-size: calc(14px * var(--dfws-scale, 1));
+  overflow-x: clip;
+
+  /* Z-index hierarchy above app drawers & native modals */
+  --dfws-z-backdrop: 1090;
+  --dfws-z-modal: 1100;
+  --dfws-z-switcher: 1150;
+  --dfws-z-toast: 1200;
+
+  /* Core palette aliases */
+  --bg-primary: var(--dfws-bg);
+  --bg-secondary: var(--dfws-surface);
+  --bg-tertiary: var(--dfws-surface-2);
+  --bg-elevated: var(--dfws-bg-elevated);
+  --bg-surface: color-mix(in srgb, var(--dfws-surface-2) 65%, transparent);
+  --bg-hover: var(--dfws-surface-hover);
+
+  /* Accent aliases */
+  --accent-primary: var(--dfws-accent);
+  --accent-primary-hover: var(--dfws-accent-secondary);
+  --accent-secondary: color-mix(in srgb, var(--dfws-accent) 78%, var(--dfws-text));
+  --accent-glow: var(--dfws-accent-soft);
+
+  /* Text aliases */
+  --text-primary: var(--dfws-text);
+  --text-secondary: var(--dfws-text-secondary);
+  --text-muted: var(--dfws-text-muted);
+  --text-on-accent: var(--dfws-accent-contrast);
+
+  /* Border aliases */
+  --border-subtle: var(--dfws-border);
+  --border-default: var(--dfws-border);
+  --border-color: var(--dfws-border);
+  --border-hover: var(--dfws-border-strong);
+  --border-accent: color-mix(in srgb, var(--dfws-accent) 45%, transparent);
+
+  /* Semantic aliases */
+  --success: var(--dfws-success);
+  --warning: var(--dfws-warning);
+  --error: var(--dfws-danger);
+  --info: var(--dfws-info);
+
+  /* Radius aliases */
+  --radius-sm: var(--dfws-radius-sm);
+  --radius-md: var(--dfws-radius-md);
+  --radius-lg: var(--dfws-radius-card);
+  --radius-xl: var(--dfws-radius-lg);
+
+  /* Shadow aliases */
+  --shadow-sm: var(--dfws-shadow-sm);
+  --shadow-md: var(--dfws-shadow-md);
+  --shadow-lg: var(--dfws-shadow-lg);
+  --shadow-glow: 0 0 20px var(--dfws-accent-soft);
+
+  /* Header geometry sync */
+  --header-height: var(--dfws-topbar-height);
+}
+
+:root[data-dfws-app="dfwlabel"] body {
+  background-color: var(--dfws-bg);
+  color: var(--dfws-text);
+  font-family: var(--dfws-font-main);
+  height: 100dvh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
+  padding-top: var(--dfws-safe-top);
+  padding-bottom: var(--dfws-safe-bottom);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-dfws-app="dfwlabel"] #app-main {
+  height: calc(100dvh - var(--header-height) - var(--dfws-safe-top) - var(--dfws-safe-bottom));
+}
+
+:root[data-dfws-app="dfwlabel"] #modal-overlay {
+  z-index: 1050;
+  background: color-mix(in srgb, var(--dfws-bg) 72%, transparent);
+}
+
+:root[data-dfws-app="dfwlabel"] #toast-container {
+  z-index: 1060;
+}
+
+/* --------------------------------------------------------------------------
+   Light / Dark Contrast & Legacy Alpha Color Replacements
+   -------------------------------------------------------------------------- */
+:root[data-dfws-app="dfwlabel"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--dfws-text) 16%, transparent);
+}
+
+:root[data-dfws-app="dfwlabel"] ::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--dfws-text) 28%, transparent);
+}
+
+:root[data-dfws-app="dfwlabel"] .header-actions .divider {
+  width: 1px;
+  height: 20px;
+  background: var(--dfws-border);
+}
+
+:root[data-dfws-app="dfwlabel"] .header-nav button:hover,
+:root[data-dfws-app="dfwlabel"] .btn-ghost:hover,
+:root[data-dfws-app="dfwlabel"] .label-card:hover,
+:root[data-dfws-app="dfwlabel"] .label-card-actions button:hover {
+  background: var(--dfws-surface-hover);
+}
+
+:root[data-dfws-app="dfwlabel"] .label-card.active,
+:root[data-dfws-app="dfwlabel"] .preset-chip.active,
+:root[data-dfws-app="dfwlabel"] .import-dropzone:hover,
+:root[data-dfws-app="dfwlabel"] .import-dropzone.dragover,
+:root[data-dfws-app="dfwlabel"] .template-card:hover {
+  background: var(--dfws-accent-soft);
+  border-color: var(--dfws-accent);
+}
+
+:root[data-dfws-app="dfwlabel"] .preset-chip.active {
+  color: var(--dfws-accent);
+}
+
+:root[data-dfws-app="dfwlabel"] .labels-panel-header .badge {
+  background: var(--dfws-accent);
+  color: var(--dfws-accent-contrast);
+}
+
+:root[data-dfws-app="dfwlabel"] .btn-danger {
+  background: color-mix(in srgb, var(--dfws-danger) 15%, transparent);
+  color: var(--dfws-danger);
+  border-color: color-mix(in srgb, var(--dfws-danger) 30%, transparent);
+}
+
+:root[data-dfws-app="dfwlabel"] .btn-danger:hover {
+  background: color-mix(in srgb, var(--dfws-danger) 25%, transparent);
+}
+
+:root[data-dfws-app="dfwlabel"] .toggle input:checked + .toggle-track::after {
+  background: var(--dfws-accent-contrast);
+}
+
+:root[data-dfws-app="dfwlabel"] #canvas-area {
+  background-color: var(--dfws-bg);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--dfws-text) 7%, transparent) 1px,
+    transparent 0
+  );
+}
+
+:root[data-dfws-app="dfwlabel"] #pwa-update-bar {
+  background: linear-gradient(135deg, var(--dfws-accent), var(--dfws-accent-secondary));
+  color: var(--dfws-accent-contrast);
+}
+
+:root[data-dfws-app="dfwlabel"] #pwa-update-bar button {
+  background: color-mix(in srgb, var(--dfws-accent-contrast) 18%, transparent);
+  color: var(--dfws-accent-contrast);
+}
+
+:root[data-dfws-app="dfwlabel"] .label-text-element:hover,
+:root[data-dfws-app="dfwlabel"] .label-image-element:hover {
+  border-color: color-mix(in srgb, var(--dfws-accent) 45%, transparent);
+}
+
+:root[data-dfws-app="dfwlabel"] select {
+  background-color: var(--dfws-surface-2);
+}
+
+:root[data-dfws-app="dfwlabel"] .dfws-launcher-glyph {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Sliding & Drag-to-Scrub Pill (.header-nav)
+   -------------------------------------------------------------------------- */
+:root[data-dfws-app="dfwlabel"] .header-nav.has-sliding-pill {
+  position: relative;
+  border-radius: var(--dfws-radius-pill);
+  border: 1px solid var(--dfws-border);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:root[data-dfws-app="dfwlabel"] .header-nav.has-sliding-pill button[data-view] {
+  position: relative;
+  z-index: 2;
+  border-radius: var(--dfws-radius-pill);
+}
+
+:root[data-dfws-app="dfwlabel"] .header-nav.has-sliding-pill button[data-view].active,
+:root[data-dfws-app="dfwlabel"] .header-nav.has-sliding-pill button[data-view].is-pill-hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--dfws-accent);
+  font-weight: 600;
+}
+
+:root[data-dfws-app="dfwlabel"][data-dfws-style="liquid-glass"] .header-nav.has-sliding-pill button[data-view].active {
+  color: var(--dfws-text);
+}
+
+/* --------------------------------------------------------------------------
+   Style 1: Liquid Glass (Top-level chrome only; NO glass-on-glass on .header-nav)
+   -------------------------------------------------------------------------- */
+:root[data-dfws-app="dfwlabel"][data-dfws-style="liquid-glass"] #app-header {
+  background: var(--dfws-lg-surface-strong, var(--dfws-surface-glass)) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--dfws-lg-border, var(--dfws-border)) !important;
+  backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur));
+  -webkit-backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur));
+  box-shadow: var(--dfws-lg-card-specular), var(--dfws-lg-card-shadow);
+}
+
+:root[data-dfws-app="dfwlabel"][data-dfws-style="liquid-glass"] .header-nav {
+  background: var(--dfws-lg-nested-surface, var(--dfws-surface-2)) !important;
+  border: 1px solid var(--dfws-lg-border, var(--dfws-border)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+:root[data-dfws-app="dfwlabel"][data-dfws-style="liquid-glass"] .zoom-indicator,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="liquid-glass"] .modal {
+  background: var(--dfws-lg-surface-strong, var(--dfws-surface-glass)) !important;
+  border: 1px solid var(--dfws-lg-border-chrome, var(--dfws-border-strong)) !important;
+  backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur));
+  -webkit-backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur));
+  box-shadow: var(--dfws-lg-specular), var(--dfws-lg-shadow);
+}
+
+:root[data-dfws-app="dfwlabel"][data-dfws-style="liquid-glass"] .zoom-indicator {
+  border-radius: var(--dfws-radius-pill);
+}
+
+:root[data-dfws-app="dfwlabel"][data-dfws-style="liquid-glass"] #sidebar,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="liquid-glass"] #labels-panel,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="liquid-glass"] #print-settings-panel {
+  background: var(--dfws-lg-surface, var(--dfws-surface));
+  border-color: var(--dfws-lg-border, var(--dfws-border));
+}
+
+:root[data-dfws-app="dfwlabel"][data-dfws-style="liquid-glass"] .template-card,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="liquid-glass"] .import-dropzone {
+  background: var(--dfws-lg-surface, var(--dfws-surface));
+  border-color: var(--dfws-lg-border, var(--dfws-border));
+  box-shadow: var(--dfws-lg-card-specular), var(--dfws-lg-card-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   Style 2: Nothing OS
+   -------------------------------------------------------------------------- */
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] #app-header,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] .header-nav,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] #sidebar,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] #labels-panel,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] #print-settings-panel,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] .zoom-indicator,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] .modal,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] .label-card,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] .template-card {
+  background: var(--dfws-surface) !important;
+  border-color: var(--dfws-border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] #app-header .logo span,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] .sidebar-section-header h3,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="nothing"] .labels-panel-header h2 {
+  font-family: var(--dfws-font-display);
+  letter-spacing: 0.04em;
+}
+
+/* --------------------------------------------------------------------------
+   Style 3: Flat
+   -------------------------------------------------------------------------- */
+:root[data-dfws-app="dfwlabel"][data-dfws-style="flat"] #app-header,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="flat"] .header-nav,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="flat"] #sidebar,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="flat"] #labels-panel,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="flat"] #print-settings-panel,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="flat"] .zoom-indicator,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="flat"] .modal,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="flat"] .label-card,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="flat"] .template-card,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="flat"] .btn-primary {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Style 4: Neon
+   -------------------------------------------------------------------------- */
+:root[data-dfws-app="dfwlabel"][data-dfws-style="neon"] #app-header,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="neon"] .header-nav,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="neon"] .zoom-indicator,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="neon"] .modal {
+  border-color: color-mix(in srgb, var(--dfws-accent) 48%, transparent) !important;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--dfws-accent) 22%, transparent) !important;
+}
+
+:root[data-dfws-app="dfwlabel"][data-dfws-style="neon"] .label-card.active,
+:root[data-dfws-app="dfwlabel"][data-dfws-style="neon"] .template-card:hover {
+  box-shadow: 0 0 14px color-mix(in srgb, var(--dfws-accent) 24%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Header Fit, Mobile Safe Area & Touch Targets
+   -------------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+  :root[data-dfws-app="dfwlabel"] #app-header {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  :root[data-dfws-app="dfwlabel"] .header-nav {
+    margin-left: 8px;
+  }
+
+  :root[data-dfws-app="dfwlabel"] .header-actions {
+    gap: 4px;
+  }
+
+  :root[data-dfws-app="dfwlabel"] .header-actions .divider {
+    display: none;
+  }
+
+  :root[data-dfws-app="dfwlabel"] .header-actions .btn-sm span {
+    display: none;
+  }
+
+  :root[data-dfws-app="dfwlabel"] .header-actions .btn-sm {
+    padding: 7px;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 840px) {
+  :root[data-dfws-app="dfwlabel"] #sidebar,
+  :root[data-dfws-app="dfwlabel"] #labels-panel,
+  :root[data-dfws-app="dfwlabel"] #print-settings-panel,
+  :root[data-dfws-app="dfwlabel"] #mobile-overlay {
+    top: calc(var(--header-height) + var(--dfws-safe-top));
+    bottom: var(--dfws-safe-bottom);
+  }
+}
+
+@media (max-width: 640px) {
+  :root[data-dfws-app="dfwlabel"] .mobile-toggle,
+  :root[data-dfws-app="dfwlabel"] #btn-dfwlabel-appearance,
+  :root[data-dfws-app="dfwlabel"] #btn-dfwlabel-switcher,
+  :root[data-dfws-app="dfwlabel"] .header-nav button[data-view],
+  :root[data-dfws-app="dfwlabel"] .dfws-fab-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Print Isolation
+   -------------------------------------------------------------------------- */
+@media print {
+  .dfws-modal-overlay,
+  .dfws-switcher-overlay,
+  .dfws-toast-stack,
+  .dfws-lg-modal-backdrop,
+  #dfws-liquid-glass-svg {
+    display: none !important;
+  }
+}

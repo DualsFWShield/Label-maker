@@ -96,7 +96,12 @@
   /* Hide UI controls during print */
   .no-print,
   #pwa-update-bar,
-  #toast-container {
+  #toast-container,
+  .dfws-modal-overlay,
+  .dfws-switcher-overlay,
+  .dfws-toast-stack,
+  .dfws-lg-modal-backdrop,
+  #dfws-liquid-glass-svg {
     display: none !important;
   }
 }

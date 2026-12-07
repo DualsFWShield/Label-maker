@@ -1,0 +1,12 @@
+{
+  "appId": "be.dualsfwshield.dfwlabel",
+  "appName": "DFWLabel",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

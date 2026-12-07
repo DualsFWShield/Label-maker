@@ -1,16 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html
+  lang="en"
+  data-dfws-app="dfwlabel"
+  data-dfws-default-style="liquid-glass"
+  data-dfws-default-preset="iris-void"
+>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Label Maker Studio — Create, customize, and print professional labels with physical precision. PWA with offline support.">
-  <meta name="theme-color" content="#1e1b4b">
-  <title>Label Maker Studio</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="assets/icon-192.png" type="image/png">
-  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="DFWLabel — Create, customize, and print professional labels with physical precision. PWA with offline support.">
+  <meta name="theme-color" content="#111318">
+  <title>DFWLabel — Label Maker Studio</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <script src="https://ui.dualsfwshield.be/DFWS-Core/js/dfws-bootstrap.js"></script>
+  <link rel="stylesheet" href="https://ui.dualsfwshield.be/DFWS-Core/css/dfws-core.css" crossorigin="anonymous">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/print.css">
+  <link rel="stylesheet" href="css/dfws-adapter.css">
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
   <style>
@@ -30,8 +38,8 @@
   <header id="app-header">
     <div class="logo">
       <button id="btn-mobile-sidebar" class="mobile-toggle" title="Menu"><i data-lucide="menu"></i></button>
-      <img src="assets/icon-192.png" alt="Label Maker Studio" width="28" height="28">
-      <span>Label Maker</span>
+      <img src="icon.svg" alt="DFWLabel" width="28" height="28">
+      <span>DFWLabel</span>
     </div>
 
     <nav class="header-nav">
@@ -55,6 +63,12 @@
       </button>
       <button id="btn-force-update" class="btn btn-ghost btn-sm" title="Force update (clear cache)">
         <i data-lucide="refresh-cw"></i>
+      </button>
+      <button type="button" id="btn-dfwlabel-appearance" class="btn btn-ghost btn-icon" title="Appearance & DFWS Theme" aria-label="Appearance & DFWS Theme">
+        <i data-lucide="palette"></i>
+      </button>
+      <button type="button" id="btn-dfwlabel-switcher" class="btn btn-ghost btn-icon" data-dfws-switcher-btn title="DFWApps Suite" aria-label="Open DFWApps App Switcher">
+        <svg class="dfws-launcher-glyph" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2.4"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2.4"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.4"/><rect x="14.2" y="3.7" width="6.2" height="6.2" rx="1.8" transform="rotate(45 17.3 6.8)" opacity="0.88"/></svg>
       </button>
       <button id="btn-mobile-labels" class="mobile-toggle" title="Labels"><i data-lucide="tags"></i></button>
     </div>
@@ -254,7 +268,7 @@
         <!-- ICE Tool (Advanced Borders) -->
         <div class="sidebar-section">
           <div class="sidebar-section-header">
-            <h3><i data-lucide="snowflake" style="width: 16px; height: 16px; margin-right: 4px; color: #00d2ff;"></i> ICE Tool (Frames)</h3>
+            <h3><i data-lucide="snowflake" style="width: 16px; height: 16px; margin-right: 4px; color: var(--dfws-info);"></i> ICE Tool (Frames)</h3>
             <i data-lucide="chevron-down"></i>
           </div>
           <div class="sidebar-section-content">
@@ -475,7 +489,7 @@
           </button>
         </div>
         <div class="labels-toolbar" style="padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px;">
-          <input type="search" id="labels-search" placeholder="Search labels..." style="width: 100%; padding: 6px 10px; font-size: 0.85rem; border-radius: 4px; border: 1px solid var(--border-subtle); background: rgba(0,0,0,0.2); color: var(--text-primary);">
+          <input type="search" id="labels-search" placeholder="Search labels..." style="width: 100%; padding: 6px 10px; font-size: 0.85rem; border-radius: var(--dfws-radius-sm); border: 1px solid var(--border-subtle); background: var(--dfws-surface-2); color: var(--text-primary);">
           
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <select id="labels-sort" style="font-size: 0.8rem; padding: 4px; flex: 1; margin-right: 8px;">
@@ -487,7 +501,7 @@
             </select>
             <div style="display: flex; gap: 4px;">
               <button id="btn-select-all" class="btn btn-icon" style="padding: 4px; width: 28px; height: 28px;" title="Select All"><i data-lucide="check-square" style="width: 16px; height: 16px;"></i></button>
-              <button id="btn-delete-selected" class="btn btn-icon" style="padding: 4px; width: 28px; height: 28px; color: #ef4444;" title="Delete Selected"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i></button>
+              <button id="btn-delete-selected" class="btn btn-icon" style="padding: 4px; width: 28px; height: 28px; color: var(--dfws-danger);" title="Delete Selected"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i></button>
               <button id="btn-clear-labels" class="btn btn-icon" style="padding: 4px; width: 28px; height: 28px;" title="Clear All Labels"><i data-lucide="x-square" style="width: 16px; height: 16px;"></i></button>
             </div>
           </div>
@@ -697,7 +711,7 @@
       </div>
       <div class="modal-content">
         <p id="dialog-message"></p>
-        <input type="text" id="dialog-input" class="hidden" style="width: 100%; margin-top: 5px; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+        <input type="text" id="dialog-input" class="hidden" style="width: 100%; margin-top: 5px; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--dfws-radius-sm);">
       </div>
       <div class="modal-actions">
         <button id="dialog-btn-cancel" class="btn btn-outline">Cancel</button>
@@ -709,5 +723,6 @@
 
   <!-- App Script -->
   <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/dfws-bridge.js"></script>
 </body>
 </html>

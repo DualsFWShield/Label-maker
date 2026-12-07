@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="dfws-base-dfwlabel" x1="0" y1="0" x2="0" y2="1" gradientTransform="rotate(15 0.5 0.5)">
+      <stop offset="0%" stop-color="#1A1D24" />
+      <stop offset="100%" stop-color="#111318" />
+    </linearGradient>
+    <linearGradient id="dfws-bevel-dfwlabel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+      <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <filter id="dfws-fg-shadow-dfwlabel" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.28" />
+    </filter>
+    <linearGradient id="lb-sheet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7F8FB" />
+      <stop offset="100%" stop-color="#DCE2EC" />
+    </linearGradient>
+    <linearGradient id="lb-tag" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A78BFA" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+  </defs>
+  <!-- Layer 1: Matte Graphite Squircle Base + 2px 8% Top Bevel -->
+  <path d="M 256,12 H 768 C 940,12 1012,84 1012,256 V 768 C 1012,940 940,1012 768,1012 H 256 C 84,1012 12,940 12,768 V 256 C 12,84 84,12 256,12 Z" fill="url(#dfws-base-dfwlabel)" stroke="url(#dfws-bevel-dfwlabel)" stroke-width="2" />
+  <!-- Layer 2: Label Sheet Back Plane (10% satin gradient, zero neon stroke) -->
+  <g transform="rotate(-7 436 494)">
+    <rect x="248" y="272" width="376" height="444" rx="44" fill="url(#lb-sheet)" />
+    <rect x="304" y="346" width="188" height="28" rx="14" fill="#AEB8CA" />
+    <rect x="304" y="404" width="256" height="22" rx="11" fill="#C4CCD9" />
+    <rect x="304" y="454" width="160" height="22" rx="11" fill="#C4CCD9" />
+  </g>
+  <!-- Layer 3: Violet Shipping/Price Tag Foreground Plane (2.5D overlap + soft shadow) -->
+  <g filter="url(#dfws-fg-shadow-dfwlabel)">
+    <path d="M 556,422 L 732,422 C 760,422 778,440 778,468 L 778,618 L 624,772 C 604,792 574,792 554,772 L 424,642 C 404,622 404,592 424,572 L 556,440 Z" fill="url(#lb-tag)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" />
+    <circle cx="712" cy="488" r="24" fill="#15181E" />
+    <rect x="526" y="574" width="144" height="24" rx="12" transform="rotate(-45 598 586)" fill="#FFFFFF" fill-opacity="0.92" />
+    <rect x="572" y="622" width="108" height="20" rx="10" transform="rotate(-45 626 632)" fill="#EDE9FE" fill-opacity="0.88" />
+  </g>
+</svg>

@@ -1,15 +1,27 @@
 {
-  "name": "Label Maker Studio",
-  "short_name": "LabelMaker",
-  "description": "Create, customize, and print professional labels with precision.",
+  "name": "DFWLabel",
+  "short_name": "DFWLabel",
+  "description": "WYSIWYG physical-precision label studio, batch import & print layout engine.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#1e1b4b",
-  "background_color": "#0f0d1a",
+  "theme_color": "#111318",
+  "background_color": "#111318",
   "categories": ["productivity", "utilities"],
   "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-monochrome.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "monochrome"
+    },
     {
       "src": "assets/icon-192.png",
       "sizes": "192x192",
