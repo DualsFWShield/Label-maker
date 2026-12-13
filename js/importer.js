@@ -158,6 +158,16 @@ async function generateXLSXTemplate() {
 /* ---------- Download Helper ---------- */
 
 function downloadFile(content, filename, mimeType = 'text/plain') {
+  const nativeSaver = window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.DFWSLauncher?.saveFile;
+  if (typeof nativeSaver === 'function') {
+    nativeSaver({
+      filename,
+      mimeType: String(mimeType || 'text/plain').split(';')[0].trim(),
+      data: typeof content === 'string' ? content : String(content),
+      encoding: 'utf8'
+    }).catch((err) => console.warn('Native saveFile failed:', err));
+    return;
+  }
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -166,7 +176,7 @@ function downloadFile(content, filename, mimeType = 'text/plain') {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function downloadTemplate(format) {

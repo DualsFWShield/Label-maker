@@ -234,13 +234,23 @@ function setupHeaderActions() {
   document.getElementById('btn-export-labelstudio')?.addEventListener('click', () => {
     hideModals();
     const json = exportProject();
+    const filename = 'label-project.labelstudio';
+    const nativeSaver = window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.DFWSLauncher?.saveFile;
+    if (typeof nativeSaver === 'function') {
+      nativeSaver({ filename, mimeType: 'application/json', data: json, encoding: 'utf8' })
+        .then(() => showToast('Project exported', 'success'))
+        .catch(() => showToast('Export failed', 'error'));
+      return;
+    }
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'label-project.labelstudio';
+    a.download = filename;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('Project exported', 'success');
   });
 
